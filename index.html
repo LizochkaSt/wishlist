@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Вишлист — Для пандочки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 500;
+            color: #2c2c2c;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-sub {
+            font-size: 0.85rem;
+            color: #999;
+            margin-bottom: 1rem;
+        }
+
+        .image-row {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .image-row img {
+            width: 260px;
+            object-fit: contain;
+            transition: transform 0.2s ease;
+        }
+
+        @media (max-width: 600px) {
+            .image-row img {
+                width: 100px;
+            }
+        }
+
+        .category {
+            margin-bottom: 3rem;
+        }
+
+        .category-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #2c2c2c;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 2px solid #c17a5d;
+            display: inline-block;
+        }
+
+        .wishlist-grid {
+            display: flex;
+            overflow-x: auto;
+            gap: 1rem;
+            scroll-snap-type: x mandatory;
+            padding-bottom: 1rem;
+        }
+
+        .wishlist-grid::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .wishlist-grid::-webkit-scrollbar-track {
+            background: #e0e0e0;
+            border-radius: 10px;
+        }
+
+        .wishlist-grid::-webkit-scrollbar-thumb {
+            background: #c17a5d;
+            border-radius: 10px;
+        }
+
+        .wish-card {
+            flex: 0 0 260px;
+            scroll-snap-align: start;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 1rem;
+            border: 1px solid #e8e8e8;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+
+        .wish-checkbox {
+            text-align: right;
+            margin-bottom: 0.75rem;
+        }
+
+        .wish-checkbox input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #c17a5d;
+        }
+
+        .wish-title {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #2c2c2c;
+            margin-bottom: 0.3rem;
+        }
+
+        .wish-description {
+            font-size: 0.7rem;
+            color: #999;
+            line-height: 1.4;
+            margin-top: 0.25rem;
+        }
+
+        .wish-link {
+            display: inline-block;
+            margin-top: 0.5rem;
+            font-size: 0.65rem;
+            color: #c17a5d;
+            text-decoration: none;
+        }
+
+        .wish-link:hover {
+            text-decoration: underline;
+        }
+
+        .wish-card.taken .wish-title {
+            text-decoration: line-through;
+            color: #bbb;
+        }
+
+        .wish-card.taken .wish-description,
+        .wish-card.taken .wish-link {
+            opacity: 0.5;
+        }
+
+        .taken-by {
+            font-size: 0.6rem;
+            color: #c17a5d;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .wish-card.taken .taken-by {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            .wish-card {
+                flex: 0 0 220px;
+            }
+            .wish-title {
+                font-size: 0.85rem;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e0e0e0;
+            color: #aaa;
+            font-size: 0.7rem;
+        }
+
+        .name-input-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .name-input-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 350px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .name-input-card h3 {
+            margin-bottom: 1rem;
+            font-weight: 500;
+            color: #2c2c2c;
+        }
+
+        .name-input-card input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .name-input-card button {
+            background: #c17a5d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .name-input-card button:hover {
+            background: #a8644a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Для Лизоньки</h1>
+            <div class="header-sub">и 3-х её ипостасей</div>
+            <div class="image-row">
+                <img src="doc_2026-05-11_02-52-23.webp" alt="Ипостась 1">
+                <img src="doc_2026-05-11_16-13-24.webp" alt="Ипостась 2">
+                <img src="AnimatedSticker.png" alt="Ипостась 3">
+            </div>
+        </div>
+
+        <div id="wishlistContainer"></div>
+
+        <div class="footer">
+            <p>спасибо, что заглянули в мой вишлист; я буду рада всему, а особенно — вашему собственному сюрпризу</p>
+        </div>
+    </div>
+
+    <script>
+        const API_ENDPOINT = 'https://api.sheetbest.com/sheets/2223cd7b-418a-4b7b-80da-9fa7a0a7ac6c';
+        let userName = localStorage.getItem('wishlist_userName');
+        let giftsData = [];
+
+        const giftsMeta = {
+            "gift_1": { "category": "ПУТЕШЕСТВИЯ", "desc": "Хочу съездить, билетик хотя бы в одну сторону" },
+            "gift_4": { "category": "ПУТЕШЕСТВИЯ", "desc": "Хочу съездить, билетик хотя бы в одну сторону" },
+            "gift_2": { "category": "ПУТЕШЕСТВИЯ", "desc": "Хочу съездить, билетик хотя бы в одну сторону" },
+            "gift_3": { "category": "ПУТЕШЕСТВИЯ", "desc": "Хочу съездить, билетик хотя бы в одну сторону" },
+            "gift_5": { "category": "ПУТЕШЕСТВИЯ", "desc": "Аренда, если такое вообще возможно" },
+            "gift_7": { "category": "СПА И РЕЛАКС", "desc": "Сертификат", "link": "https://www.brahmaspb.com/" },
+            "gift_8": { "category": "СПА И РЕЛАКС", "desc": "Сертификат" },
+            "gift_9": { "category": "СПА И РЕЛАКС", "desc": "Сертификат" },
+            "gift_10": { "category": "СПА И РЕЛАКС", "desc": "Сертификат" },
+            "gift_12": { "category": "КУРСЫ И ОБРАЗОВАНИЕ", "desc": "Сертификат" },
+            "gift_14": { "category": "КУРСЫ И ОБРАЗОВАНИЕ", "desc": "Сертификат: киноискусство, танец, перфоманс, изобразительно, арт-инсталляции и пр." },
+            "gift_15": { "category": "КУРСЫ И ОБРАЗОВАНИЕ", "desc": "Сертификат" },
+            "gift_16": { "category": "КУРСЫ И ОБРАЗОВАНИЕ", "desc": "Сертификат" },
+            "gift_18": { "category": "ЗДОРОВЬЕ", "desc": "Для здоровья спины" },
+            "gift_19": { "category": "ЗДОРОВЬЕ", "desc": "Профчистка у гигиениста" },
+            "gift_20": { "category": "ДОСУГ В ПИТЕРЕ", "desc": "Классика" },
+            "gift_22": { "category": "ДОСУГ В ПИТЕРЕ", "desc": "Познавательно" },
+            "gift_23": { "category": "ДОСУГ В ПИТЕРЕ", "desc": "Ни разу не была!" },
+            "gift_24": { "category": "ДОСУГ В ПИТЕРЕ", "desc": "Если у них вообще такое есть" },
+            "gift_25": { "category": "ДОСУГ В ПИТЕРЕ", "desc": "(экскурсия, либо мероприятие внутри)" },
+            "gift_26": { "category": "ДОСУГ В ПИТЕРЕ", "desc": "Архитектурное удовольствие" },
+            "gift_27": { "category": "ДОСУГ В ПИТЕРЕ", "desc": "Кто знает, тот знает)" },
+            "gift_28": { "category": "ДОСУГ В ПИТЕРЕ", "desc": "Давно не могу найти, но именно хочестя формат не просто просмотра" },
+            "gift_29": { "category": "ВЕЩИ И ПОДАРКИ", "desc": "У меня размер M", "link": "https://shop.hc-dragons.com/product/novogodniy-sviter-shanhayskie-drakony" },
+            "gift_30": { "category": "ВЕЩИ И ПОДАРКИ", "desc": "В планах их освоить) Размер ноги 38" },
+            "gift_31": { "category": "ВЕЩИ И ПОДАРКИ", "desc": "Имею в виду именно накидку, бывают полупрозрачные, обычно с вышивкой, но чтобы современно смотрелась. Люблю гранаты в качестве принта. Мой рост 167" },
+            "gift_32": { "category": "ВЕЩИ И ПОДАРКИ", "desc": "У меня в комнате есть неоновые ленты в виде ног и глаза, керамическая рука, хочется эту тенденцию продолжить (если дарить что-то функциональное, по типу подставки под кольца, то лучше закрытое, не люблю, когда мелкие предметы лежат на виду)" },
+            "gift_33": { "category": "ВЕЩИ И ПОДАРКИ", "desc": "База, всегда к месту. Размер ноги 38" },
+            "gift_34": { "category": "ВЕЩИ И ПОДАРКИ", "desc": "Удобный и красивый, чтобы помещался ноутбук" },
+            "gift_35": { "category": "ВЕЩИ И ПОДАРКИ", "desc": "Живое растение" },
+            "gift_36": { "category": "ВЕЩИ И ПОДАРКИ", "desc": "Чтобы были действительно очень пахучими и аромат занимал всю комнату" },
+            "gift_37": { "category": "ЦИФРОВОЕ", "desc": "Лицензионный Word" },
+            "gift_38": { "category": "ЦИФРОВОЕ", "desc": "У меня уже заканчивается пространство на нём" },
+            "gift_39": { "category": "ЦИФРОВОЕ", "desc": "Сайт с фильмами на английском для поддержания языка" },
+            "gift_40": { "category": "БЛАГОТВОРИТЕЛЬНОСТЬ", "desc": "Помочь тем, кто нуждается" },
+            "gift_41": { "category": "ДОЛГОСРОЧНЫЕ МЕЧТЫ", "desc": "Своя" },
+            "gift_42": { "category": "ДОЛГОСРОЧНЫЕ МЕЧТЫ", "desc": "Было бы здорово" },
+            "gift_43": { "category": "КНИГИ", "desc": "У меня очень часто меняются книжные интересы, так что надёжнее будет сертификат" },
+            "gift_44": { "category": "КНИГИ", "desc": "Любые его книги по аддиктологии" },
+            "gift_17": { "category": "КНИГИ", "desc": "Любые её книги" }
+        };
+
+        async function loadWishlist() {
+            try {
+                const response = await fetch(API_ENDPOINT);
+                giftsData = await response.json();
+                renderWishlist();
+            } catch (error) {
+                document.getElementById('wishlistContainer').innerHTML = '<div class="loading">Ошибка загрузки</div>';
+            }
+        }
+
+        async function updateGift(giftId, takenBy) {
+            const giftIndex = giftsData.findIndex(g => g.id === giftId);
+            if (giftIndex === -1) return false;
+            const updatedGift = { ...giftsData[giftIndex], taken_by: takenBy, taken_at: takenBy ? new Date().toISOString() : null };
+            try {
+                await fetch(`${API_ENDPOINT}/id/${giftId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updatedGift) });
+                giftsData[giftIndex] = updatedGift;
+                return true;
+            } catch { return false; }
+        }
+
+        async function markAsTaken(giftId, take) {
+            const success = await updateGift(giftId, take ? userName : null);
+            if (success) renderWishlist();
+            else alert('Ошибка');
+        }
+
+        function renderWishlist() {
+            const container = document.getElementById('wishlistContainer');
+            const grouped = {};
+            for (const gift of giftsData) {
+                const meta = giftsMeta[gift.id];
+                if (!meta) continue;
+                if (!grouped[meta.category]) grouped[meta.category] = [];
+                grouped[meta.category].push({ ...gift, desc: meta.desc, link: meta.link });
+            }
+
+            let html = '';
+            for (const [category, items] of Object.entries(grouped)) {
+                html += `<div class="category"><div class="category-title">${category}</div><div class="wishlist-grid">`;
+                for (const item of items) {
+                    const isTaken = !!item.taken_by;
+                    const isMyChoice = isTaken && item.taken_by === userName;
+                    const linkHtml = item.link ? `<a href="${item.link}" target="_blank" class="wish-link">посмотреть →</a>` : '';
+                    html += `
+                        <div class="wish-card ${isTaken ? 'taken' : ''}" data-id="${item.id}">
+                            <div class="wish-checkbox">
+                                <input type="checkbox" class="gift-checkbox" data-id="${item.id}" ${isMyChoice ? 'checked' : ''} ${isTaken && !isMyChoice ? 'disabled' : ''}>
+                            </div>
+                            <div class="wish-title">${escapeHtml(item.name)}</div>
+                            <div class="wish-description">${escapeHtml(item.desc)}</div>
+                            ${linkHtml}
+                            <div class="taken-by">${item.taken_by ? `Выбрал(а): ${escapeHtml(item.taken_by)}` : ''}</div>
+                        </div>
+                    `;
+                }
+                html += `</div></div>`;
+            }
+            container.innerHTML = html;
+
+            document.querySelectorAll('.gift-checkbox').forEach(cb => {
+                cb.addEventListener('change', async (e) => {
+                    const id = cb.dataset.id;
+                    const isChecked = cb.checked;
+                    cb.disabled = true;
+                    await markAsTaken(id, isChecked);
+                    cb.disabled = false;
+                });
+            });
+        }
+
+        function escapeHtml(str) { return str?.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m])) || ''; }
+
+        function askForName() {
+            return new Promise((resolve) => {
+                if (userName) { resolve(userName); return; }
+                const overlay = document.createElement('div');
+                overlay.className = 'name-input-overlay';
+                overlay.innerHTML = `<div class="name-input-card"><h3>Как к вам обращаться?</h3><input id="userNameInput" placeholder="Аня, Максим..."><button id="saveNameBtn">Сохранить</button></div>`;
+                document.body.appendChild(overlay);
+                const input = overlay.querySelector('#userNameInput');
+                const btn = overlay.querySelector('#saveNameBtn');
+                const save = () => {
+                    const name = input.value.trim();
+                    if (name) {
+                        userName = name;
+                        localStorage.setItem('wishlist_userName', userName);
+                        overlay.remove();
+                        resolve(userName);
+                    } else input.placeholder = 'Введите имя';
+                };
+                btn.addEventListener('click', save);
+                input.addEventListener('keypress', (e) => { if (e.key === 'Enter') save(); });
+            });
+        }
+
+        async function init() { await askForName(); await loadWishlist(); }
+        init();
+    </script>
+</body>
+</html>
